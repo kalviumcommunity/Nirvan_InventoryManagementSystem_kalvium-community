@@ -22,6 +22,8 @@ from apps.api.src.domains.inventory.router import router as inventory_router
 from apps.api.src.domains.rentals.router import router as rentals_router
 from apps.api.src.domains.dashboard.router import router as dashboard_router
 
+import utils.transport
+import utils.session
 def seed_database():
     """Initializes tables and seeds base equipment data if database is clean."""
     Base.metadata.create_all(bind=engine)
@@ -184,12 +186,6 @@ async def lifespan(app: FastAPI):
     seed_database()
     yield
 
-# Also seed on startup
-try:
-    seed_database()
-except Exception as e:
-    print(f"Initial DB seed warning: {e}")
-
 app = FastAPI(
     title=settings.PROJECT_NAME,
     lifespan=lifespan,
@@ -199,8 +195,8 @@ app = FastAPI(
 # Configure CORS for Web dashboard, Mobile Expo, and local networks
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=settings.CORS_ORIGINS != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
